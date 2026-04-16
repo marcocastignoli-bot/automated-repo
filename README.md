@@ -28,8 +28,33 @@ and is driven by the `issue_comment` event:
    ```
 
    The request is authenticated with the `ANTHROPIC_TOKEN` repository secret and
-   uses the `experimental-cc-routine-2026-04-01` beta header. The payload is a
-   JSON object of the form `{"text": "<extra instructions>"}`.
+   uses the `experimental-cc-routine-2026-04-01` beta header. The payload bundles
+   a rich `text` prompt together with a structured `context` object so the
+   routine receives the full issue and repository details — not just the raw
+   comment text:
+
+   ```json
+   {
+     "text": "A new /claude request was made on GitHub. ...",
+     "context": {
+       "extra_instructions": "...",
+       "comment": { "body": "...", "url": "...", "author": "..." },
+       "issue": {
+         "number": 123,
+         "title": "...",
+         "body": "...",
+         "url": "...",
+         "author": "...",
+         "labels": ["bug"]
+       },
+       "repository": {
+         "full_name": "owner/repo",
+         "owner": "owner",
+         "default_branch": "main"
+       }
+     }
+   }
+   ```
 5. **Execute** — the Claude Code routine picks up the request, opens a session
    on the repository, and carries out the task described in the issue and
    comment. Changes are committed and pushed on a dedicated branch named
