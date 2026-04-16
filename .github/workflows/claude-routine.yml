@@ -1,0 +1,41 @@
+name: Fire Claude routine
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  fire:
+    # Only run on issue comments (not PR comments) from marcocastignoli containing "/claude"
+    if: >
+      github.event.issue.pull_request == null &&
+      github.event.comment.user.login == 'marcocastignoli' &&
+      contains(github.event.comment.body, '/claude')
+    runs-on: ubuntu-latest
+    steps:
+      - name: React to acknowledge
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.reactions.createForIssueComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: context.payload.comment.id,
+              content: 'rocket'
+            });
+
+      - name: Fire the routine
+        env:
+          TOKEN: ${{ secrets.ANTHROPIC_TOKEN }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          # Strip the "/claude" trigger and pass the rest as the extra turn
+          EXTRA_TEXT="${COMMENT_BODY#*/claude}"
+          EXTRA_TEXT="${EXTRA_TEXT# }"
+
+          curl -sS -X POST https://api.anthropic.com/v1/claude_code/routines/trig_0169WksjhTNEtEWPZaoC6nKo/fire \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "Content-Type: application/json" \
+            -d "$(jq -nc --arg t "$EXTRA_TEXT" '{text: $t}')"
