@@ -1,20 +1,20 @@
 # automated-repo
 
-This repository demonstrates an automated workflow that lets Claude act on GitHub
-issues in response to comments. When an authorized user posts a comment
-containing the `/claude` trigger on an issue, a GitHub Actions workflow fires a
-Claude Code routine that runs the requested task.
+This repository demonstrates an automated workflow that lets Claude act on
+GitHub issues and pull requests in response to comments. When an authorized
+user posts a comment containing the `/claude` trigger on an issue or PR, a
+GitHub Actions workflow fires a Claude Code routine that runs the requested
+task.
 
 ## How it works
 
 The automation lives in [`.github/workflows/claude-routine.yml`](.github/workflows/claude-routine.yml)
 and is driven by the `issue_comment` event:
 
-1. **Trigger** — a user comments on an issue (not a PR) with text that contains
-   `/claude`, optionally followed by additional instructions, e.g.
+1. **Trigger** — a user comments on an issue or pull request with text that
+   contains `/claude`, optionally followed by additional instructions, e.g.
    `/claude please do this task`.
 2. **Gate** — the workflow only proceeds when:
-   - the comment was made on an issue (`pull_request == null`),
    - the comment author is `marcocastignoli`, and
    - the body contains the `/claude` string.
 3. **Acknowledge** — the workflow adds a `rocket` reaction to the comment so the
@@ -38,6 +38,7 @@ and is driven by the `issue_comment` event:
      "text": "A new /claude request was made on GitHub. ...",
      "context": {
        "extra_instructions": "...",
+       "is_pull_request": false,
        "comment": { "body": "...", "url": "...", "author": "..." },
        "issue": {
          "number": 123,
@@ -55,6 +56,10 @@ and is driven by the `issue_comment` event:
      }
    }
    ```
+
+   Note: PR comments also use the `issue` object because GitHub's
+   `issue_comment` event treats pull requests as issues. The
+   `is_pull_request` flag distinguishes the two so the routine can adapt.
 5. **Execute** — the Claude Code routine picks up the request, opens a session
    on the repository, and carries out the task described in the issue and
    comment. Changes are committed and pushed on a dedicated branch named
