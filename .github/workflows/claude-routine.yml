@@ -104,7 +104,7 @@ jobs:
               }
             }')
 
-          curl -sS -X POST https://api.anthropic.com/v1/claude_code/routines/trig_0169WksjhTNEtEWPZaoC6nKo/fire \
+          curl -sS -X POST https://api.anthropic.com/v1/claude_code/routines/trig_01AKoQ2ReqVqUqHyp7RkNsXu/fire \
             -H "Authorization: Bearer $TOKEN" \
             -H "anthropic-version: 2023-06-01" \
             -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
