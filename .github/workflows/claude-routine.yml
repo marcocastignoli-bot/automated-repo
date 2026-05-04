@@ -6,10 +6,14 @@ on:
 
 jobs:
   fire:
-    # Only run on issue or PR comments from marcocastignoli containing "/claude"
+    # Only run on issue or PR comments from marcocastignoli that start with
+    # "/claude" and do NOT contain the <!-- claude-routine --> sentinel.
+    # The sentinel is added by Claude to every reply it posts so that its own
+    # comments can never re-trigger this workflow.
     if: >
       github.event.comment.user.login == 'marcocastignoli' &&
-      contains(github.event.comment.body, '/claude')
+      startsWith(github.event.comment.body, '/claude') &&
+      !contains(github.event.comment.body, '<!-- claude-routine -->')
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -78,7 +82,11 @@ jobs:
                 "Labels: \($issue_labels | tostring)\n\n" +
                 "Body:\n\($issue_body)\n\n" +
                 "Triggering comment by @\($comment_author) (\($comment_url)):\n\($comment_body)\n\n" +
-                "Extra instructions (comment body with the /claude prefix stripped):\n\($extra)"
+                "Extra instructions (comment body with the /claude prefix stripped):\n\($extra)\n\n" +
+                "IMPORTANT: You are posting a reply as a GitHub comment. You MUST always begin" +
+                " every reply with the HTML comment <!-- claude-routine --> on its own line." +
+                " This sentinel is invisible in rendered Markdown but prevents your replies" +
+                " from re-triggering this workflow."
               ),
               context: {
                 extra_instructions: $extra,
